@@ -1,9 +1,11 @@
 import { getFirstPageData } from "@/api/getFirstPageData";
+import { getGoogleReviews } from "@/api/getGoogleReviews";
 import { getMenuItems } from "@/api/getMenuItems";
 import { getServiceLocalities } from "@/api/getServiceLocalities";
 import { FirstPageDataResponse, MenuItem, ServiceLocality } from "@/app/types";
 import ArticleList from "@/components/articles/ArticleList";
 import { CategoryListOnFirstPage } from "@/components/front/CategoryListOnFirstPage";
+import { GoogleReviews } from "@/components/front/GoogleReviews";
 import { HeroItem } from "@/components/front/Hero";
 import { JsonLd, ownerWebsiteJsonLd } from "@/components/seo/LdJson";
 import {
@@ -178,10 +180,11 @@ const PlaceList = ({
 };
 
 export default async function Home() {
-	const [res, brandsMenu, localities] = await Promise.all([
+	const [res, brandsMenu, localities, googleReviews] = await Promise.all([
 		getFirstPageData(),
 		getMenuItems({ categorySlug: BRANDS_CATEGORY_SLUG }),
 		getServiceLocalities(),
+		getGoogleReviews(),
 	]);
 
 	const { categories, heros, articles }: FirstPageDataResponse = res;
@@ -344,6 +347,9 @@ export default async function Home() {
 				</p>
 				<KeyPhotoInquiry />
 			</section>
+
+			{/* 5a. Opinie klientów z Google (znika, gdy brak danych z backendu) */}
+			<GoogleReviews data={googleReviews} />
 
 			{/* 6. Pozostałe usługi */}
 			<section className="mb-10">

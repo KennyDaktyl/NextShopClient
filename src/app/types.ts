@@ -629,3 +629,22 @@ export interface StatusResponse {
 export interface Window {
 	gtag: (event: string, action: string, params: Record<string, any>) => void;
 }
+
+export interface GoogleReview {
+	rating: number;
+	text: string;
+	relativePublishTimeDescription: string | null;
+	authorName: string | null;
+	authorUri: string | null;
+	authorPhotoUri: string | null;
+	googleMapsUri: string | null;
+	flagContentUri: string | null;
+}
+
+export interface GoogleReviewsResponse {
+	rating: number | null;
+	userRatingCount: number;
+	googleMapsUri?: string | null;
+	reviewsUri?: string | null;
+	reviews: GoogleReview[];
+}
