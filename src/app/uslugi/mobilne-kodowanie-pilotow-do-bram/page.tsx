@@ -227,7 +227,7 @@ export default async function MobileGateRemotesPage() {
 									<div className="flex h-48 items-center justify-center bg-gray-50 p-4">
 										<Image
 											src={productImage.url}
-											alt={productImage.alt}
+											alt={productImage.alt || product.name}
 											title={productImage.title}
 											width={productImage.width}
 											height={productImage.height}

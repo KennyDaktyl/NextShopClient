@@ -32,7 +32,7 @@ const ProductImage = ({ product }: { product: ProductDetails }) => {
 		}
 	}, [selectedVariant, product.images]);
 
-	return <CarouselPlugin images={images} />;
+	return <CarouselPlugin images={images} name={product.name} />;
 };
 
 export default ProductImage;

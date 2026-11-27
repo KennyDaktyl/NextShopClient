@@ -8,16 +8,7 @@ import { CategoryListOnFirstPage } from "@/components/front/CategoryListOnFirstP
 import { GoogleReviews } from "@/components/front/GoogleReviews";
 import { HeroItem } from "@/components/front/Hero";
 import { JsonLd, ownerWebsiteJsonLd } from "@/components/seo/LdJson";
-import {
-	Faq,
-	FAQ_APPOINTMENT,
-	FAQ_CAR_KEY,
-	FAQ_CAR_KEY_NO_ORIGINAL,
-	FAQ_FLAT_KEY,
-	FAQ_LOCKED_KEYS,
-	FAQ_VAG,
-	faqTravel,
-} from "@/components/seo/Faq";
+import { Faq, homeFaq } from "@/components/seo/Faq";
 import { AREA_GROUPS } from "@/components/seo/serviceArea";
 import {
 	BATTERY_REPLACEMENT_FROM,
@@ -284,6 +275,9 @@ export default async function Home() {
 				</div>
 			</section>
 
+			{/* 2a. Ocena z wizytówki Google (znika, gdy brak danych z backendu) */}
+			<GoogleReviews data={googleReviews} />
+
 			{/* 3. Obsługiwane marki */}
 			{brands.length > 0 && (
 				<section className="mb-10 rounded-lg bg-gray-100 p-6 sm:p-8">
@@ -347,9 +341,6 @@ export default async function Home() {
 				</p>
 				<KeyPhotoInquiry />
 			</section>
-
-			{/* 5a. Opinie klientów z Google (znika, gdy brak danych z backendu) */}
-			<GoogleReviews data={googleReviews} />
 
 			{/* 6. Pozostałe usługi */}
 			<section className="mb-10">
@@ -415,18 +406,7 @@ export default async function Home() {
 			</section>
 
 			{/* 10. Najczęstsze pytania */}
-			<Faq
-				html
-				items={[
-					FAQ_CAR_KEY,
-					FAQ_CAR_KEY_NO_ORIGINAL,
-					FAQ_VAG,
-					FAQ_LOCKED_KEYS,
-					faqTravel(localities),
-					FAQ_APPOINTMENT,
-					FAQ_FLAT_KEY,
-				]}
-			/>
+			<Faq html items={homeFaq(localities)} />
 
 			{/* 11. Pieczątki – na samym dole */}
 			<section className="mt-10 rounded-lg border border-gray-200 p-6 sm:p-8">

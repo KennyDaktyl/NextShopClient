@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 
-export default function Gallery({ images }: { images: any[] }) {
+export default function Gallery({ images, name }: { images: any[]; name: string }) {
 	const [isOpen, setIsOpen] = useState(false);
 	const [currentIndex, setCurrentIndex] = useState(0);
 
@@ -52,8 +52,8 @@ export default function Gallery({ images }: { images: any[] }) {
 					>
 						<Image
 							src={thumbnail.url}
-							alt={thumbnail.alt || "Thumbnail"}
-							title={thumbnail.title || "Thumbnail"}
+							alt={thumbnail.alt || `${name} – zdjęcie ${index + 1}`}
+							title={thumbnail.title || undefined}
 							width={350}
 							height={350}
 							className="h-full w-full rounded-lg object-cover"
@@ -75,8 +75,10 @@ export default function Gallery({ images }: { images: any[] }) {
 						<div className="relative h-[300px] w-full sm:h-[400px] sm:w-[650px]">
 							<Image
 								src={pairedImages[currentIndex].large.url}
-								alt={pairedImages[currentIndex].large.alt || "Large Image"}
-								title={pairedImages[currentIndex].large.title || "Large Image"}
+								alt={
+									pairedImages[currentIndex].large.alt || `${name} – zdjęcie ${currentIndex + 1}`
+								}
+								title={pairedImages[currentIndex].large.title || undefined}
 								layout="fill"
 								className="rounded-lg object-contain"
 							/>

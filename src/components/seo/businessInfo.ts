@@ -18,7 +18,11 @@ export const SITE_DESCRIPTION =
 export const BUSINESS_APPOINTMENT_NOTE =
 	"Proszę o umówienie wizyty, ponieważ wykonuję zlecenia z dojazdem do klienta.";
 
-export const MAIN_SERVICES: { name: string; path: string; priceFrom: number }[] = [
+const VAG_BRAND_PATH =
+	"/uslugi/klucze-samochodowe/programowanie-kluczy-samochodowych/programowanie-kluczy-i-pilotow-samochodowych-";
+
+// Kolejność wg priorytetu firmy. Bez priceFrom = cena po rozmowie (nie wymyślamy cen).
+export const MAIN_SERVICES: { name: string; path: string; priceFrom?: number }[] = [
 	{
 		name: "Klucz samochodowy z grotem i immobilizerem",
 		path: "/uslugi/klucze-samochodowe/kopiowanie-immobilizerow",
@@ -29,6 +33,14 @@ export const MAIN_SERVICES: { name: string; path: string; priceFrom: number }[] 
 		path: "/uslugi/klucze-samochodowe/programowanie-kluczy-samochodowych",
 		priceFrom: OBD_PROGRAMMING_PRICE,
 	},
+	{
+		name: "Awaryjne otwieranie samochodów",
+		path: "/uslugi/klucze-samochodowe/awaryjne-otwieranie-samochodow",
+	},
+	...["Audi", "Volkswagen", "Seat", "Skoda"].map((brand) => ({
+		name: `Klucze i piloty ${brand} (także po 2016)`,
+		path: `${VAG_BRAND_PATH}${brand.toLowerCase()}`,
+	})),
 	{
 		name: "Piloty do bram garażowych i wjazdowych",
 		path: "/uslugi/mobilne-kodowanie-pilotow-do-bram",

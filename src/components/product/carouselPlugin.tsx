@@ -20,7 +20,7 @@ interface Image {
 	height: number;
 }
 
-export function CarouselPlugin({ images }: { images: Image[] }) {
+export function CarouselPlugin({ images, name }: { images: Image[]; name: string }) {
 	const plugin = React.useRef(Autoplay({ delay: 2000, stopOnInteraction: true }));
 
 	return (
@@ -35,7 +35,7 @@ export function CarouselPlugin({ images }: { images: Image[] }) {
 					<CarouselItem key={index} className="flex items-center justify-center md:h-[650px]">
 						<Image
 							src={image.url}
-							alt={image.alt || ""}
+							alt={image.alt || (index === 0 ? name : `${name} – zdjęcie ${index + 1}`)}
 							title={image.title || ""}
 							className="xs:w-[240px] mx-auto rounded-md object-cover"
 							width={image.width}

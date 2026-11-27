@@ -25,7 +25,7 @@ export const ServiceDetailsComponent = ({
 				</h1>
 			</div>
 			<div className="w-full pb-1 pt-1 md:w-2/3">
-				<CarouselPlugin images={images} />
+				<CarouselPlugin images={images} name={product.name} />
 			</div>
 
 			<div className="w-full p-4 md:w-1/3">

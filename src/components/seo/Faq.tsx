@@ -96,3 +96,14 @@ export const FAQ_LOCKED_KEYS: FaqItem = {
 	q: "Co zrobić, gdy kluczyki zatrzasnęły się w aucie?",
 	a: 'Zadzwoń: 506 029 980. Otwieram samochód bez uszkodzeń narzędziami Lishi — szczegóły na stronie <a class="text-blue-600 underline" href="/uslugi/klucze-samochodowe/awaryjne-otwieranie-samochodow">awaryjne otwieranie samochodów</a>.',
 };
+
+/** FAQ strony głównej – to samo źródło dla strony i llms.txt. */
+export const homeFaq = (localities: readonly ServiceLocality[]): FaqItem[] => [
+	FAQ_CAR_KEY,
+	FAQ_CAR_KEY_NO_ORIGINAL,
+	FAQ_VAG,
+	FAQ_LOCKED_KEYS,
+	faqTravel(localities),
+	FAQ_APPOINTMENT,
+	FAQ_FLAT_KEY,
+];

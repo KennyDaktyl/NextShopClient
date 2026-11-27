@@ -25,7 +25,7 @@ export default function ArticleDetail({ article }: { article: ArticleResponse })
 				</div>
 			</div>
 
-			<Gallery images={article.gallery} />
+			<Gallery images={article.gallery} name={article.name} />
 		</div>
 	);
 }

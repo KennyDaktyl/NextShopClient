@@ -45,7 +45,7 @@ export const ProductItemOnFrontPageContainer = ({ product }: { product: ProductL
 						<Image
 							loading="lazy"
 							src={productImage.url}
-							alt={productImage.alt ? productImage.alt : ""}
+							alt={productImage.alt || product.name}
 							title={productImage.title ? productImage.title : ""}
 							className="rounded-md object-cover"
 							width={productImage.width}

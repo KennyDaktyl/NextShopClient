@@ -263,20 +263,34 @@ export const generateCategoryJsonLd = (category: CategoryDetailsProps): WithCont
 import { WithContext, WebSite, Locksmith } from "schema-dts";
 import { stripHtmlTags } from "@/utils";
 
-const serviceOffer = (name: string, url: string, price: number): Offer => ({
+// price pominięte = cena ustalana indywidualnie (bez priceSpecification).
+const serviceOffer = (name: string, url: string, price?: number): Offer => ({
 	"@type": "Offer",
 	itemOffered: {
 		"@type": "Service",
 		name,
 		url: `${process.env.NEXT_PUBLIC_BASE_URL}${url}`,
 	},
-	priceSpecification: {
-		"@type": "PriceSpecification",
-		price,
-		minPrice: price,
-		priceCurrency: "PLN",
-	},
+	...(price !== undefined && {
+		priceSpecification: {
+			"@type": "PriceSpecification",
+			price,
+			minPrice: price,
+			priceCurrency: "PLN",
+		},
+	}),
 });
+
+const KNOWS_ABOUT = [
+	"dorabianie kluczy samochodowych",
+	"kopiowanie i programowanie immobilizerów",
+	"programowanie pilotów samochodowych przez OBD",
+	"awaryjne otwieranie samochodów",
+	"klucze VAG: Audi, Volkswagen, Seat, Skoda także po 2016",
+	"dekodery Lishi",
+	"piloty do bram",
+	"dorabianie kluczy mieszkaniowych",
+];
 
 export const ownerWebsiteJsonLd = (localities: readonly ServiceLocality[]): Graph => {
 	const logoUrl = `${process.env.API_URL}/media/logo.webp`;
@@ -336,6 +350,7 @@ export const ownerWebsiteJsonLd = (localities: readonly ServiceLocality[]): Grap
 		process.env.NEXT_PUBLIC_FACEBOOK_URL,
 		process.env.NEXT_PUBLIC_INSTAGRAM_URL,
 		process.env.NEXT_PUBLIC_GOOGLE_BUSINESS_URL,
+		process.env.NEXT_PUBLIC_OFERTEO_URL,
 	].filter((url): url is string => Boolean(url));
 
 	const localBusiness: Locksmith = {
@@ -344,6 +359,11 @@ export const ownerWebsiteJsonLd = (localities: readonly ServiceLocality[]): Grap
 		name: "Serwis w Rybnej",
 		description:
 			"Klucze samochodowe i immobilizery, programowanie pilotów samochodowych, awaryjne otwieranie samochodów, piloty do bram, klucze mieszkaniowe i pieczątki. Dojazd do klienta – Kraków i okolice; punkt w Rybnej (gmina Czernichów) po umówieniu.",
+		slogan:
+			"Klucze samochodowe i immobilizery z dojazdem – Kraków i okolice. Płatność po sprawdzeniu klucza.",
+		knowsAbout: KNOWS_ABOUT,
+		// Formy płatności tak, jak są opisane na stronach usług („gotówką lub kartą”).
+		paymentAccepted: "gotówka, karta",
 		image: logoUrl,
 		url: process.env.NEXT_PUBLIC_BASE_URL ?? "",
 		telephone: process.env.NEXT_PUBLIC_PHONE_NUMBER ?? "+48 506 029 980",
@@ -370,6 +390,10 @@ export const ownerWebsiteJsonLd = (localities: readonly ServiceLocality[]): Grap
 					"Programowanie kluczy i pilotów samochodowych przez OBD (+ koszt pilota)",
 					"/uslugi/klucze-samochodowe/programowanie-kluczy-samochodowych",
 					OBD_PROGRAMMING_PRICE,
+				),
+				serviceOffer(
+					"Awaryjne otwieranie samochodów",
+					"/uslugi/klucze-samochodowe/awaryjne-otwieranie-samochodow",
 				),
 				serviceOffer(
 					"Dorabianie kluczy mieszkaniowych",

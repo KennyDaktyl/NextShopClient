@@ -46,7 +46,7 @@ export const ProductListItemContainer = ({ product }: { product: ProductListItem
 					<div className="flex h-[200px] items-center justify-center overflow-hidden md:h-[330px] md:w-[350px]">
 						<Image
 							src={productImage.url}
-							alt={productImage.alt ? productImage.alt : ""}
+							alt={productImage.alt || product.name}
 							title={productImage.title ? productImage.title : ""}
 							className="h-[150px] w-[150px] rounded-md object-cover md:h-[330px] md:w-[350px]"
 							width={productImage.width}
