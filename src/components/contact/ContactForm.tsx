@@ -1,15 +1,19 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
+import { ImageUp, Trash2 } from "lucide-react";
 import { useForm, SubmitHandler, FormProvider } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
 import { toast } from "react-toastify";
-import { handleContactFormSubmission } from "@/app/(static-pages)/kontakt/actions";
+import { handleContactFormWithAttachment } from "@/app/(static-pages)/kontakt/actions";
 import { z } from "zod";
 import { useGoogleReCaptcha } from "react-google-recaptcha-v3";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { shrinkImage } from "./shrinkImage";
+
+const MAX_PHOTO_SIZE = 10 * 1024 * 1024; // 10 MB – ten sam limit co w backendzie
 
 const contactFormSchema = z.object({
 	title: z.string().min(1, "Tytuł jest wymagany"),
@@ -41,6 +45,36 @@ export const ContactForm: React.FC = () => {
 	const [loading, setLoading] = React.useState(false);
 	const [submitStatus, setSubmitStatus] = React.useState<string>("");
 	const [isRecaptchaReady, setIsRecaptchaReady] = React.useState(false);
+	const [photoFile, setPhotoFile] = React.useState<File | null>(null);
+	const [previewUrl, setPreviewUrl] = React.useState<string | null>(null);
+	const [photoError, setPhotoError] = React.useState("");
+	const fileInputRef = useRef<HTMLInputElement>(null);
+
+	const clearPhoto = () => {
+		if (previewUrl) URL.revokeObjectURL(previewUrl);
+		setPhotoFile(null);
+		setPreviewUrl(null);
+		if (fileInputRef.current) fileInputRef.current.value = "";
+	};
+
+	const onPhotoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+		setPhotoError("");
+		const file = event.target.files?.[0];
+		if (!file) return;
+		if (!file.type.startsWith("image/")) {
+			setPhotoError("Dozwolone są tylko pliki graficzne (JPG, PNG, WEBP).");
+			event.target.value = "";
+			return;
+		}
+		if (file.size > MAX_PHOTO_SIZE) {
+			setPhotoError("Zdjęcie jest za duże (limit 10 MB).");
+			event.target.value = "";
+			return;
+		}
+		if (previewUrl) URL.revokeObjectURL(previewUrl);
+		setPhotoFile(file);
+		setPreviewUrl(URL.createObjectURL(file));
+	};
 
 	useEffect(() => {
 		if (executeRecaptcha) {
@@ -61,18 +95,23 @@ export const ContactForm: React.FC = () => {
 		try {
 			const gRecaptchaToken = await executeRecaptcha!("contactSubmit");
 
-			const dataToSubmit = {
-				...data,
-				gRecaptchaToken,
-			};
+			const formData = new FormData();
+			formData.append("title", data.title);
+			formData.append("email", data.email);
+			formData.append("message", data.message);
+			formData.append("gRecaptchaToken", gRecaptchaToken);
+			if (photoFile) {
+				formData.append("attachment", await shrinkImage(photoFile));
+			}
 
-			const result = await handleContactFormSubmission(dataToSubmit);
+			const result = await handleContactFormWithAttachment(formData);
 
 			if (result.success) {
 				toast.success("Wiadomość została wysłana.");
 				methods.reset();
+				clearPhoto();
 			} else {
-				setSubmitStatus("Nie udało się wysłać wiadomości. Spróbuj ponownie.");
+				setSubmitStatus(result.message || "Nie udało się wysłać wiadomości. Spróbuj ponownie.");
 				toast.error("Nie udało się wysłać wiadomości. Spróbuj ponownie.", {
 					position: "top-right",
 					autoClose: 1500,
@@ -131,6 +170,53 @@ export const ContactForm: React.FC = () => {
 						rows={5}
 					/>
 					{errors.message && <p className="text-sm text-red-500">{errors.message.message}</p>}
+				</div>
+
+				<div>
+					<Label htmlFor="attachment" className="mb-1 text-sm font-semibold">
+						Zdjęcie (opcjonalnie)
+					</Label>
+					<p className="mb-2 text-xs text-gray-500">
+						Np. zdjęcie klucza: grot i główka kluczyka. JPG, PNG lub WEBP, do 10 MB.
+					</p>
+					<input
+						ref={fileInputRef}
+						type="file"
+						id="attachment"
+						accept="image/*"
+						onChange={onPhotoChange}
+						className="sr-only"
+					/>
+					{previewUrl && photoFile ? (
+						<div className="flex items-center gap-3 rounded-md border p-2">
+							{/* eslint-disable-next-line @next/next/no-img-element */}
+							<img
+								src={previewUrl}
+								alt="Podgląd załączonego zdjęcia"
+								className="h-16 w-16 rounded object-cover"
+							/>
+							<span className="min-w-0 flex-1 truncate text-sm text-gray-700">
+								{photoFile.name}
+							</span>
+							<button
+								type="button"
+								onClick={clearPhoto}
+								className="flex items-center gap-1 rounded-md px-2 py-1 text-sm text-red-600 hover:bg-red-50"
+							>
+								<Trash2 className="h-4 w-4" aria-hidden="true" />
+								Usuń
+							</button>
+						</div>
+					) : (
+						<label
+							htmlFor="attachment"
+							className="flex cursor-pointer items-center justify-center gap-2 rounded-md border border-dashed border-gray-300 px-4 py-4 text-sm font-medium text-gray-700 transition hover:border-gray-400 hover:bg-gray-50"
+						>
+							<ImageUp className="h-5 w-5" aria-hidden="true" />
+							Dodaj zdjęcie
+						</label>
+					)}
+					{photoError && <p className="mt-1 text-sm text-red-500">{photoError}</p>}
 				</div>
 
 				<Button

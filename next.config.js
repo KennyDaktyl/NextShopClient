@@ -17,9 +17,11 @@ const nextConfig = {
 		],
 	},
 	reactStrictMode: true,
-	// experimental: {
-	//  appDir: true,
-	// },
+	experimental: {
+		// Zdjęcia (formularz kontaktowy, „Sprawdź, czy dorobimy Twój klucz”) idą przez Server Actions –
+		// domyślny limit 1 MB odrzucał zwykłe zdjęcia z telefonu. Backend przyjmuje do 10 MB.
+		serverActions: { bodySizeLimit: "12mb" },
+	},
 	env: {
 		API_URL: process.env.API_URL,
 	},
