@@ -461,7 +461,7 @@ export default async function Home() {
 				</div>
 			</section>
 
-			<JsonLd jsonLd={ownerWebsiteJsonLd(localities)} />
+			<JsonLd jsonLd={ownerWebsiteJsonLd(localities, googleReviews.googleMapsUri)} />
 		</section>
 	);
 }

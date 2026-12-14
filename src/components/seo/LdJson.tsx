@@ -292,7 +292,27 @@ const KNOWS_ABOUT = [
 	"dorabianie kluczy mieszkaniowych",
 ];
 
-export const ownerWebsiteJsonLd = (localities: readonly ServiceLocality[]): Graph => {
+/** Link firmowego profilu Facebook – ten sam, co w stopce. */
+const FACEBOOK_PROFILE_URL = "https://www.facebook.com/profile.php?id=100032867754031";
+
+/** Stały link do wizytówki Google: z odpowiedzi Places API (googleMapsUri)
+ * zostaje samo `cid` (API dokleja parametr śledzący). Brak – env. */
+const googleBusinessUrl = (googleMapsUri?: string | null): string | undefined => {
+	if (googleMapsUri) {
+		try {
+			const cid = new URL(googleMapsUri).searchParams.get("cid");
+			if (cid) return `https://maps.google.com/?cid=${cid}`;
+		} catch {
+			// niepoprawny URL – zostaje wartość z env
+		}
+	}
+	return process.env.NEXT_PUBLIC_GOOGLE_BUSINESS_URL || undefined;
+};
+
+export const ownerWebsiteJsonLd = (
+	localities: readonly ServiceLocality[],
+	googleMapsUri?: string | null,
+): Graph => {
 	const logoUrl = `${process.env.API_URL}/media/logo.webp`;
 	const businessId = `${process.env.NEXT_PUBLIC_BASE_URL}/#firma`;
 
@@ -346,10 +366,13 @@ export const ownerWebsiteJsonLd = (localities: readonly ServiceLocality[]): Grap
 			),
 	];
 
+	const mapsUrl = googleBusinessUrl(googleMapsUri);
+	// Tylko linki do profili – nigdy ocena ani opinie (Google ignoruje opinie
+	// publikowane przez firmę o sobie i może je uznać za spam).
 	const sameAs = [
-		process.env.NEXT_PUBLIC_FACEBOOK_URL,
+		process.env.NEXT_PUBLIC_FACEBOOK_URL || FACEBOOK_PROFILE_URL,
 		process.env.NEXT_PUBLIC_INSTAGRAM_URL,
-		process.env.NEXT_PUBLIC_GOOGLE_BUSINESS_URL,
+		mapsUrl,
 		process.env.NEXT_PUBLIC_OFERTEO_URL,
 	].filter((url): url is string => Boolean(url));
 
@@ -415,6 +438,7 @@ export const ownerWebsiteJsonLd = (localities: readonly ServiceLocality[]): Grap
 		},
 		// Bez openingHoursSpecification: brak stałych godzin otwarcia (wizyty po umówieniu).
 		...(sameAs.length > 0 && { sameAs }),
+		...(mapsUrl && { hasMap: mapsUrl }),
 	};
 
 	// schema-dts nie typuje wielu @type naraz – pola sprawdza typ Locksmith powyżej.
